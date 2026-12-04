@@ -1,5 +1,5 @@
-﻿$extensions = @("*.cs", "*.md", "*.html", "*.css", "*.hhp", "*.hhc", "*.hhk")
-$outputFile = "meccg-context.xml"
+﻿$extensions = @("*.cs", "*.md", "*.htm", "*.css", "*.hhp", "*.hhc", "*.hhk", "*.js", "*.fxml")
+$outputFile = "p3dscenariogenerator-context.xml"
 
 # Find all matching files, excluding typical visual studio / git build folders
 $files = Get-ChildItem -Recurse -File -Include $extensions | 

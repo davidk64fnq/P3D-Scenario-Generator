@@ -9,11 +9,13 @@ namespace P3D_Scenario_Generator.Runways
     /// <param name="fileOps">The centralized file operations service.</param>
     /// <param name="cacheManager">The cache management service for binary serialization.</param>
     /// <param name="log">The application logger instance.</param>
-    internal class RunwayLoader(FileOps fileOps, CacheManager cacheManager, Logger log)
+    /// <param name="airportStatusService">The airport status service used to exclude closed and ghost strips.</param>
+    internal class RunwayLoader(FileOps fileOps, CacheManager cacheManager, Logger log, AirportStatusService airportStatusService)
     {
         private readonly FileOps _fileOps = fileOps ?? throw new ArgumentNullException(nameof(fileOps));
         private readonly CacheManager _cacheManager = cacheManager ?? throw new ArgumentNullException(nameof(cacheManager));
         private readonly Logger _log = log ?? throw new ArgumentNullException(nameof(log));
+        private readonly AirportStatusService _airportStatusService = airportStatusService ?? throw new ArgumentNullException(nameof(airportStatusService));
 
         /// <summary>
         /// Asynchronously loads runway data, first attempting to retrieve it and the KD-tree from a binary cache.
@@ -24,6 +26,8 @@ namespace P3D_Scenario_Generator.Runways
         internal async Task<RunwayData?> LoadRunwaysAsync(FormProgressReporter progressReporter)
         {
             ArgumentNullException.ThrowIfNull(progressReporter);
+
+            await _airportStatusService.InitializeAsync(progressReporter);
 
             RunwayData? runwayData = await TryLoadFromCacheAsync(progressReporter);
 
@@ -44,7 +48,13 @@ namespace P3D_Scenario_Generator.Runways
                 {
                     KDNode? treeRoot = await Task.Run(() => BuildKDTree(runways, progressReporter));
 
-                    runwayData = new RunwayData { Runways = runways, RunwayTreeRoot = treeRoot };
+                    runwayData = new RunwayData
+                    {
+                        SchemaVersion = RunwayData.CurrentSchemaVersion,
+                        StatusSignature = _airportStatusService.StatusSignature,
+                        Runways = runways,
+                        RunwayTreeRoot = treeRoot
+                    };
                     await SaveToCacheAsync(runwayData, progressReporter);
                     progressReporter.Report($"INFO: Successfully loaded {runways.Count} runways from XML and cached.");
                     return runwayData;
@@ -106,6 +116,8 @@ namespace P3D_Scenario_Generator.Runways
                 {
                     int curIndex = 0;
                     int airportCount = 0;
+                    int skippedAirports = 0;
+                    int skippedRunways = 0;
 
                     while (reader.ReadToFollowing("ICAO"))
                     {
@@ -118,18 +130,30 @@ namespace P3D_Scenario_Generator.Runways
                             await Task.Yield();
                         }
 
+                        if (_airportStatusService.IsAirportClosed(curAirport.IcaoId, curAirport.Country))
+                        {
+                            skippedAirports++;
+                            continue;
+                        }
+
                         if (reader.Name == "Runway" && reader.NodeType == XmlNodeType.Element)
                         {
                             do
                             {
                                 RunwayParams newRunway = ReadRunway(reader, curAirport);
+                                if (newRunway.IsClosed)
+                                {
+                                    skippedRunways++;
+                                    continue;
+                                }
+
                                 newRunway.RunwaysIndex = curIndex++;
                                 runways.Add(newRunway);
                             } while (reader.ReadToNextSibling("Runway"));
                         }
                     }
 
-                    string message = $"Successfully loaded {runways.Count} runways.";
+                    string message = $"Successfully loaded {runways.Count} runways (excluded {skippedAirports} closed/unverified airports and {skippedRunways} closed runways).";
                     await _log.InfoAsync(message);
                     progressReporter.Report($"INFO: {message}");
 
@@ -230,6 +254,15 @@ namespace P3D_Scenario_Generator.Runways
 
                 if (success && runwayData is not null)
                 {
+                    if (runwayData.SchemaVersion != RunwayData.CurrentSchemaVersion ||
+                        !string.Equals(runwayData.StatusSignature, _airportStatusService.StatusSignature, StringComparison.Ordinal))
+                    {
+                        const string rebuildMessage = "Runways cache schema or airport status overrides changed. Rebuilding cache from XML...";
+                        progressReporter.Report($"NOTICE: {rebuildMessage}");
+                        await _log.InfoAsync(rebuildMessage);
+                        return null;
+                    }
+
                     await _log.InfoAsync("Successfully loaded runways and KD-tree from cache.");
                     return runwayData;
                 }
@@ -347,6 +380,14 @@ namespace P3D_Scenario_Generator.Runways
                                 break;
                             case "Lon":
                                 newRunway.ThresholdStartLon = reader.ReadElementContentAsDouble();
+                                break;
+                            case "ClosedLanding":
+                            case "ClosedTakeoff":
+                                string closedValue = reader.ReadElementContentAsString();
+                                if (string.Equals(closedValue, "TRUE", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    newRunway.IsClosed = true;
+                                }
                                 break;
                             case "EdgeLights":
                             case "CenterLights":

@@ -199,6 +199,23 @@
 			</li>
 		</ul>
 
+		<h4>Closed &amp; Unregistered Runways</h4>
+		<p>
+			When building the runway database on startup, the generator automatically excludes runways marked closed
+			in scenery BGLs (<code>ClosedLanding</code> or <code>ClosedTakeoff</code>), airports listed as closed in
+			bundled FAA NASR / OurAirports data, and legacy U.S. strips no longer listed as active by the FAA.
+		</p>
+		<p>
+			<strong>Custom / Fictional U.S. Bush Strips:</strong> If you install add-on scenery containing a fictional or
+			unregistered U.S. strip (for example, <code>BOB1</code>) and recompile <code>runways.xml</code>, it may be
+			filtered out because it does not appear in official FAA records. To include it, create or edit
+			<code>airport_status.json</code> in your <code>%APPDATA%\P3D Scenario Generator\</code> folder with the
+			following content and restart the application (the runway cache will rebuild automatically):
+		</p>
+		<pre><code>{
+  "activeUsIds": [ "BOB1" ]
+}</code></pre>
+
 		<hr />
 
 		<!-- AIRCRAFT SELECTION -->

@@ -36,6 +36,7 @@ namespace P3D_Scenario_Generator
         private readonly CacheManager _cacheManager;
         private readonly HttpRoutines _httpRoutines;
         private readonly ScenarioFXML _scenarioFXML;
+        private readonly AirportStatusService _airportStatusService;
         private readonly RunwayLoader _runwayLoader;
         private readonly SettingsManager _settingsManager;
 
@@ -112,7 +113,8 @@ namespace P3D_Scenario_Generator
             _cacheManager = new(_fileOps);
             _httpRoutines = new(_fileOps, _logger, _httpClient);
             _scenarioFXML = new(_fileOps, _progressReporter);
-            _runwayLoader = new(_fileOps, _cacheManager, _logger);
+            _airportStatusService = new(_logger, _fileOps);
+            _runwayLoader = new(_fileOps, _cacheManager, _logger, _airportStatusService);
 
             // --- LAYER 3: Specialized Utilities (Single-purpose workers) ---
             _osmTileCache = new(_fileOps, _httpRoutines, _progressReporter, _cacheMetadataService);

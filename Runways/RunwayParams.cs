@@ -108,6 +108,11 @@
         public bool HasLights { get; set; }
 
         /// <summary>
+        /// Indicates if the runway is marked closed for landing or takeoff in the scenery data.
+        /// </summary>
+        public bool IsClosed { get; set; }
+
+        /// <summary>
         /// Clones the airport-level runway information prior to reading in individual runways.
         /// </summary>
         /// <returns>A new <see cref="RunwayParams"/> instance copied from this instance.</returns>
@@ -125,7 +130,8 @@
                 Altitude = Altitude,
                 MagVar = MagVar,
                 RunwaysIndex = RunwaysIndex,
-                HasLights = false
+                HasLights = false,
+                IsClosed = false
             };
         }
 

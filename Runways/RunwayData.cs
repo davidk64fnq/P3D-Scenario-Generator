@@ -8,6 +8,18 @@
     [Serializable]
     internal class RunwayData
     {
+        internal const int CurrentSchemaVersion = 2;
+
+        /// <summary>
+        /// Schema version used to invalidate stale cache files when parsing or filtering rules change.
+        /// </summary>
+        public int SchemaVersion { get; set; }
+
+        /// <summary>
+        /// Signature hash of the airport status dataset used to build this cache.
+        /// </summary>
+        public string StatusSignature { get; set; } = string.Empty;
+
         /// <summary>
         /// The complete list of runways loaded from the data source.
         /// </summary>

@@ -139,6 +139,7 @@
     <None Remove="Resources\Javascript\third-party\geodesy\latlon-ellipsoidal.js" />
     <None Remove="Resources\Javascript\third-party\geodesy\vector3d.js" />
     <None Remove="Resources\Javascript\types.js" />
+    <None Remove="Resources\JSON\airport_status.json" />
     <None Remove="Resources\JSON\bsc5p_extra.json" />
     <None Remove="Resources\JSON\skycultures_modern_iau_lines.json" />
     <None Remove="Resources\JSON\stellarium_modern_iau_lines.json" />
@@ -320,6 +321,7 @@
     <EmbeddedResource Include="Resources\Javascript\third-party\geodesy\latlon-ellipsoidal.js" />
     <EmbeddedResource Include="Resources\Javascript\third-party\geodesy\vector3d.js" />
     <EmbeddedResource Include="Resources\Javascript\types.js" />
+    <EmbeddedResource Include="Resources\JSON\airport_status.json" />
     <EmbeddedResource Include="Resources\JSON\bsc5p_extra.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>

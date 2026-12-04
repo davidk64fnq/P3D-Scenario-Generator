@@ -314,7 +314,10 @@
 			<strong>runways.xml:</strong> The master XML airport and runway database file. Placing a custom XML database here (such as one compiled using Pete Dowson's <em>MakeRunways</em>) overrides the built-in stock airport database to enable scenario builds at custom add-on airfields. For step-by-step instructions on generating and installing this file, see <a href="generalTab.htm#runwaySelection">General Tab: Including Add-on Scenery Runways</a>.
 		</li>
 		<li>
-			<strong>runways.cache:</strong> A binary cache file generated automatically on initial XML load. It stores the deserialized runway object structure alongside a spatial KD-tree index, drastically bypassing XML parsing overhead to accelerate application startup. Rebuilt automatically whenever <code>runways.xml</code> is updated or deleted.
+			<strong>runways.cache:</strong> A cache file generated automatically on initial XML load. It stores the filtered runway object structure alongside a spatial KD-tree index, bypassing XML parsing overhead to accelerate application startup. Rebuilt automatically whenever <code>runways.xml</code>, the bundled airport status data, or a local <code>airport_status.json</code> override is updated or deleted.
+		</li>
+		<li>
+			<strong>airport_status.json (Optional):</strong> An optional user override file used to add custom or fictional U.S. airstrip IDs (via <code>activeUsIds</code>) or exclude additional airport IDs (via <code>closedIds</code>) on top of the built-in closed-strip filter. See <a href="generalTab.htm#runwaySelection">General Tab: Runway Selection</a> for details.
 		</li>
 		<li>
 			<strong>AircraftVariantsJSON.txt:</strong> Stores user-configured aircraft profiles in JSON format. Each variant entry contains the internal simulator title (<code>Title</code>), friendly UI label (<code>DisplayName</code>), cruise speed in knots (<code>CruiseSpeed</code>), local image preview path (<code>ThumbnailImagePath</code>), and gear capability flags (<code>HasFloats</code> and <code>HasWheelsOrEquiv</code>). The generator parses these attributes to calculate estimated flight durations and filter suitable landing surfaces (water vs. hard runways). For details on adding, renaming, or deleting aircraft profiles in the UI, see <a href="generalTab.htm#aircraftSelection">General Tab: Aircraft Selection</a>.

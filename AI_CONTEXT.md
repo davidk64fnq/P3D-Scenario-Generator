@@ -77,3 +77,34 @@ When generating or refactoring code for this repository:
        private readonly Logger _logger = logger ?? throw new ArgumentNullException(nameof(logger));
        private readonly FileOps _fileOps = fileOps ?? throw new ArgumentNullException(nameof(fileOps));
    }
+
+---
+
+## 6. AI Studio -> Antigravity Edit Delivery Workflow
+- **Discuss Before Editing:** Review designs, trade-offs, and options first without emitting edit instructions until the changes are agreed (unless edits are explicitly requested immediately).
+- **Single Copy-Paste Block:** Present all agreed edits across all target files inside **one single copyable code block** (using a 4-backtick outer markdown fence so inner 3-backtick code fences stay nested) so the user only needs one copy-paste into Antigravity.
+- **File-Edit-Only Guardrail:** Always include this exact instruction at the top of every Antigravity edit block: `Use file-editing tools only. Do not run any terminal, shell, build, or verification commands.` This prevents Antigravity's auto-run safety check from stalling on terminal or `dotnet build` prompts; the user handles building and testing directly in Visual Studio.
+- **Verbatim Find & Replace Blocks:** Structure every change with explicit `FILE: path/to/file`, `FIND:`, and `REPLACE WITH:` blocks containing exact, unique surrounding context lines verified against the current codebase.
+- **No Shorthand Placeholders:** Never use omissions or placeholders (such as `// ... existing code ...`) inside `FIND` or `REPLACE WITH` blocks; every block must be literally copy-pasteable by a fast model (e.g., Gemini Flash in Antigravity) without guessing or running build checks.
+
+---
+
+---
+
+## 7. Closed & Ghost Strip Filtering
+
+### Problem Context
+Legacy stock P3D `APX` files and batch-ported TrueEarth/PNW BGLs can retain long-closed private strips (e.g., `07OR` Bruce's in TrueEarth US Oregon) that are covered by modern photoreal buildings/trees. These strips often are not marked closed in the BGL and may still appear as `small_airport` in OurAirports.
+
+### Critical Domain Invariant
+* **NEVER filter out `Width == 0` runways globally.** Orbx intentionally sets runway width to `0` (or `0.1`) on real, active photoreal strips so `08_CUSTOM` imagery renders instead of default P3D runway rectangles.
+
+### Architecture & Target Files
+1. **BGL Metadata & Cache Invalidation (`Runways\RunwayParams.cs`, `Runways\RunwayLoader.cs`, `Runways\RunwayData.cs`):**
+   * Parse `<ClosedLanding>` and `<ClosedTakeoff>` into `RunwayParams.IsClosed` in `RunwayLoader.ReadRunway` (`TRUE` in either tag marks the runway closed).
+   * Add `SchemaVersion` and `StatusSignature` to `RunwayData` so `RunwayLoader.TryLoadFromCacheAsync` automatically invalidates and rebuilds `runways.cache` when parsing rules, the embedded status resource, or AppData overrides change.
+2. **Bundled Airport Status Service (`Services\AirportStatusService.cs`, `Resources\JSON\airport_status.json`):**
+   * Bundles a pre-extracted JSON snapshot (`activeUsIds` from FAA NASR `ARPT_STATUS == "O"`, `closedIds` from FAA `CI`/`CP` and OurAirports `type == "closed"`).
+   * Merges optional user overrides from `%AppData%\<AppName>\airport_status.json` (allowing users to re-include fictional/unregistered US bush strips via `{"activeUsIds": ["BOB1"]}`).
+3. **Startup Filtering (`Runways\RunwayLoader.cs`, `Form1.cs`):**
+   * Excludes closed runways (`IsClosed`) and closed/unverified US airports (`AirportStatusService.IsAirportClosed`) during `RunwayLoader.TryGetRunwayXMLDataAsync` before building the KD-tree and saving `runways.cache`.
