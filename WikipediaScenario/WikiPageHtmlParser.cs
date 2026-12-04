@@ -47,7 +47,12 @@ namespace P3D_Scenario_Generator.WikipediaScenario
 
             wikipedia.WikiPage = [];
             HtmlAgilityPack.HtmlDocument? htmlDoc = await _httpRoutines.GetWebDocAsync(wikiURL);
-            const string tableSelection = "//table[contains(@class, 'sortable wikitable') or contains(@class, 'wikitable sortable') or contains(@class, 'wikitable')]";
+            const string tableSelection =
+                "//table[" +
+                "contains(concat(' ', normalize-space(@class), ' '), ' wikitable ') or " +
+                "contains(concat(' ', normalize-space(@class), ' '), ' sortable ') or " +
+                "contains(concat(' ', normalize-space(@class), ' '), ' mw-datatable ')" +
+                "]";
 
             if (htmlDoc?.DocumentNode == null)
             {
