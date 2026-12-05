@@ -57,6 +57,8 @@ namespace P3D_Scenario_Generator.Services
 
         private static void EditSourceFXML(SimBaseDocument simBaseDocument, ScenarioFormData formData)
         {
+            simBaseDocument.Filename = $"{formData.ScenarioTitle}.fxml";
+
             FlightSections fs = simBaseDocument.FlightSections;
 
             // Main section

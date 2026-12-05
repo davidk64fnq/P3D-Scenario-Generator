@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 
-<SimBase.Document Type="FlightFile" Version="1.0" id="">
+<SimBase.Document Type="FlightFile" version="1.0" id="">
     <Descr>AceXML Document</Descr>
     <Filename>Source.fxml</Filename>
     <Flight.Sections>
@@ -26,20 +26,45 @@
             <Property Name="Latitude" Value="" />
             <Property Name="Longitude" Value="" />
             <Property Name="Altitude" Value="+0.0" />
-			<Property Name="AltitudeIsAGL" Value="False" />
+            <Property Name="AltitudeIsAGL" Value="False" />
             <Property Name="Heading" Value="" />
             <Property Name="SimOnGround" Value="True" />
         </Section>
-		<Section Name="Engine Parameters.1.0">
-			<Property Name="Combustion" Value="" />
-			<Property Name="ThrottleLeverPct" Value="" />
-			<Property Name="PropellerLeverPct" Value="" />
-			<Property Name="MixtureLeverPct" Value="" />
-			<Property Name="Pct Engine RPM" Value="" />
-			<Property Name="LeftMagneto" Value="" />
-			<Property Name="RightMagneto" Value="" />
-			<Property Name="GeneratorSwitch" Value="" />
-		</Section>
+        <Section Name="Avionics.0">
+            <Property Name="AvionicsSwitch" Value="False" />
+        </Section>
+        <Section Name="Engine Parameters.1.0">
+            <Property Name="Combustion" Value="False" />
+            <Property Name="ThrottleLeverPct" Value="0" />
+            <Property Name="PropellerLeverPct" Value="0" />
+            <Property Name="MixtureLeverPct" Value="0" />
+            <Property Name="Pct Engine RPM" Value="0" />
+            <Property Name="LeftMagneto" Value="False" />
+            <Property Name="RightMagneto" Value="False" />
+            <Property Name="GeneratorSwitch" Value="False" />
+            <Property Name="FuelPumpSwitch" Value="False" />
+            <Property Name="Torque" Value="0" />
+            <Property Name="FuelFlow" Value="0" />
+            <Property Name="N1" Value="0" />
+        </Section>
+        <Section Name="Fuel.0">
+            <Property Name="TankSelector" Value="All" />
+            <Property Name="TankSelector1" Value="All" />
+        </Section>
+        <Section Name="Systems.0">
+            <Property Name="BatterySwitch" Value="False" />
+        </Section>
+        <Section Name="Switches.0">
+            <Property Name="PitotHeat" Value="False" />
+            <Property Name="BeaconLights" Value="False" />
+            <Property Name="LandingLights" Value="False" />
+            <Property Name="NavLights" Value="False" />
+            <Property Name="StrobeLights" Value="False" />
+            <Property Name="TaxiLights" Value="False" />
+        </Section>
+        <Section Name="Controls.0">
+            <Property Name="ParkingBrake" Value="100.00" />
+        </Section>
         <Section Name="ObjectFile">
             <Property Name="File" Value="" />
         </Section>

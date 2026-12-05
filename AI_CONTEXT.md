@@ -62,6 +62,10 @@ The application generates four primary scenario types, configured via UI tabs:
   * Defines the complete P3D Mission XML schema (`SimBase.Document`).
   * **SPECIAL RULE:** Must remain `public` with parameterless constructors because it is serialized using `System.Xml.Serialization.XmlSerializer`.
   * Contains `#pragma warning disable CS1591` at the file header so individual schema DTO properties do not require XML documentation comments.
+* **`ScenarioFXML.cs` & `Resources\XML\source.fxml`:**
+  * Defines the `.fxml` flight file template and `XmlSerializer` models (`SimBaseDocument`, `FlightSections`, `Section`, `Property` — also `public` with `#pragma warning disable CS1591`).
+  * Uses lowercase `version="1.0"` on `<SimBase.Document>` to match `[XmlAttribute(AttributeName = "version")]`.
+  * Configures an explicit Cold & Dark startup baseline (`Engine Parameters.1.0`, `Avionics.0`, `Systems.0`, `Switches.0`, `Controls.0`, and `Fuel.0` with `TankSelector="All"` while omitting tank percentages so P3D loads each aircraft's default fuel).
 
 ---
 
