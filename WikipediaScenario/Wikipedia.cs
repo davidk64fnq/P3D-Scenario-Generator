@@ -590,10 +590,10 @@ namespace P3D_Scenario_Generator.WikipediaScenario
 
             SetWikiTourScriptActions();
 
-            _xml.SetUIPanelWindow(1, "UIpanelWindow", "False", "True", "images\\MovingMap.html", "False", "False");
-            _xml.SetUIPanelWindow(2, "UIpanelWindow", "False", "True", "images\\WikipediaItem.html", "False", "False");
+            _xml.SetUIPanelWindow(1, "UIpanelWindow", "False", "True", "images\\MovingMap.htm", "False", "False");
+            _xml.SetUIPanelWindow(2, "UIpanelWindow", "False", "True", "images\\WikipediaItem.htm", "False", "False");
 
-            await _assetFileGenerator.WriteAssetFileAsync("HTML.MovingMap.html", "MovingMap.html", formData.ScenarioImageFolder);
+            await _assetFileGenerator.WriteAssetFileAsync("HTML.MovingMap.htm", "MovingMap.htm", formData.ScenarioImageFolder);
             await _assetFileGenerator.GenerateMovingMapScriptAsync(WikiCount, formData);
             await _assetFileGenerator.WriteAssetFileAsync("CSS.styleMovingMap.css", "styleMovingMap.css", formData.ScenarioImageFolder);
 
@@ -719,8 +719,8 @@ namespace P3D_Scenario_Generator.WikipediaScenario
             }
 
             return await _assetFileGenerator.WriteAssetFileAsync(
-                resourceName: "HTML.WikipediaItem.html",
-                fileName: "WikipediaItem.html",
+                resourceName: "HTML.WikipediaItem.htm",
+                fileName: "WikipediaItem.htm",
                 saveLocation: formData.ScenarioImageFolder,
                 replacements: null,
                 customLogic: ApplyHtmlReplacements);

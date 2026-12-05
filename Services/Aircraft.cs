@@ -550,6 +550,30 @@ namespace P3D_Scenario_Generator.Services
         }
 
         /// <summary>
+        /// Builds a compact single-line summary string (cruise speed and landing gear) for display in the aircraft summary box.
+        /// </summary>
+        /// <returns>A compact summary string, or an empty string if no variant is selected.</returns>
+        internal string GetAircraftSummaryDisplay()
+        {
+            if (AircraftVariants == null || AircraftVariants.Count == 0 ||
+                CurrentAircraftVariantIndex < 0 || CurrentAircraftVariantIndex >= AircraftVariants.Count)
+            {
+                return string.Empty;
+            }
+
+            AircraftVariant currentVariant = AircraftVariants[CurrentAircraftVariantIndex];
+            string gear = (currentVariant.HasWheelsOrEquiv, currentVariant.HasFloats) switch
+            {
+                (true, true) => "Amphib",
+                (true, false) => "Land",
+                (false, true) => "Water",
+                (false, false) => "No Gear"
+            };
+
+            return $"{currentVariant.CruiseSpeed:0.#} kts | {gear}";
+        }
+
+        /// <summary>
         /// Builds a formatted multi-line string of the currently selected aircraft variant.
         /// </summary>
         /// <returns>Formatted string containing title, display name, speed, and gear capability.</returns>

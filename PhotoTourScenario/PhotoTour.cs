@@ -592,10 +592,10 @@ namespace P3D_Scenario_Generator.PhotoTourScenario
 
             PhotoTourUtilities.SetPhotoTourScriptActions(_xml);
 
-            _xml.SetUIPanelWindow(PhotoCount - 1, "UIpanelWindow", "False", "True", "images\\MovingMap.html", "False", "False");
+            _xml.SetUIPanelWindow(PhotoCount - 1, "UIpanelWindow", "False", "True", "images\\MovingMap.htm", "False", "False");
 
-            await _assetFileGenerator.WriteAssetFileAsync("HTML.MovingMap.html", "MovingMap.html", formData.ScenarioImageFolder);
-            await _assetFileGenerator.WriteAssetFileAsync("HTML.PhotoTour.html", "PhotoTour.html", formData.ScenarioImageFolder);
+            await _assetFileGenerator.WriteAssetFileAsync("HTML.MovingMap.htm", "MovingMap.htm", formData.ScenarioImageFolder);
+            await _assetFileGenerator.WriteAssetFileAsync("HTML.PhotoTour.htm", "PhotoTour.htm", formData.ScenarioImageFolder);
             await _assetFileGenerator.WriteAssetFileAsync("CSS.stylePhotoTour.css", "stylePhotoTour.css", formData.ScenarioImageFolder);
             await _assetFileGenerator.WriteAssetFileAsync("CSS.styleMovingMap.css", "styleMovingMap.css", formData.ScenarioImageFolder);
             await _assetFileGenerator.GenerateMovingMapScriptAsync(PhotoCount, formData);
@@ -608,7 +608,7 @@ namespace P3D_Scenario_Generator.PhotoTourScenario
             {
                 _xml.SetOneShotSoundAction(photoNo, "ThruHoop", "ThruHoop.wav");
 
-                _xml.SetUIPanelWindow(photoNo, "UIpanelWindow", "False", "True", "images\\PhotoTour.html", "False", "False");
+                _xml.SetUIPanelWindow(photoNo, "UIpanelWindow", "False", "True", "images\\PhotoTour.htm", "False", "False");
                 _xml.SetOpenWindowAction(photoNo, "UIPanelWindow", "UIpanelWindow", PhotoTourUtilities.GetPhotoWindowParameters(photoNo, formData), formData.PhotoTourPhotoMonitorNumber.ToString());
                 _xml.SetCloseWindowAction(photoNo, "UIPanelWindow", "UIpanelWindow");
 

@@ -54,6 +54,7 @@ window.addEventListener("DOMContentLoaded", () => {
         overlayCanvas.height = viewPortHeight;
         overlayCtx = overlayCanvas.getContext("2d");
     }
+    updateZoomButtonLabel();
 });
 
 function safeVarGet(name, unit) {
@@ -358,11 +359,19 @@ function checkCycleZoom() {
     }
 }
 
+function updateZoomButtonLabel() {
+    var zoomBtn = document.getElementById('zoomButton');
+    if (zoomBtn) {
+        zoomBtn.innerText = 'Zoom ' + zoomFactor + '/3';
+    }
+}
+
 function showZoom1Map() {
     zoomFactor = 1;
     document.getElementById('roadMapZoom1').style.display = 'inline';
     document.getElementById('roadMapZoom2').style.display = 'none';
     document.getElementById('roadMapZoom3').style.display = 'none';
+    updateZoomButtonLabel();
 }
 
 function showZoom2Map() {
@@ -370,6 +379,7 @@ function showZoom2Map() {
     document.getElementById('roadMapZoom1').style.display = 'none';
     document.getElementById('roadMapZoom2').style.display = 'inline';
     document.getElementById('roadMapZoom3').style.display = 'none';
+    updateZoomButtonLabel();
 }
 
 function showZoom3Map() {
@@ -377,4 +387,5 @@ function showZoom3Map() {
     document.getElementById('roadMapZoom1').style.display = 'none';
     document.getElementById('roadMapZoom2').style.display = 'none';
     document.getElementById('roadMapZoom3').style.display = 'inline';
+    updateZoomButtonLabel();
 }

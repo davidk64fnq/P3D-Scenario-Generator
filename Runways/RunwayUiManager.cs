@@ -1,4 +1,5 @@
 ﻿using P3D_Scenario_Generator.Services;
+using P3D_Scenario_Generator.Utilities;
 
 namespace P3D_Scenario_Generator.Runways
 {
@@ -311,6 +312,43 @@ namespace P3D_Scenario_Generator.Runways
                 "State" => current.States.FirstOrDefault() ?? "None",
                 _ => current.Cities.FirstOrDefault() ?? "None"
             };
+        }
+
+        /// <summary>
+        /// Builds a compact single-line summary of active location filters tailored to the summary text box width.
+        /// </summary>
+        /// <param name="font">The font used by the target text box.</param>
+        /// <param name="maxWidth">The available client width in pixels of the target text box.</param>
+        /// <returns>A compact summary string such as "All Locations", a single location name, or a shortened multi-location summary.</returns>
+        internal string GetLocationFavouriteSummaryDisplay(Font font, int maxWidth)
+        {
+            var current = GetCurrentLocationFavourite();
+            List<string> activeFilters = [.. current.Countries
+                .Concat(current.States)
+                .Concat(current.Cities)
+                .Where(v => !string.IsNullOrWhiteSpace(v) && !string.Equals(v, "None", StringComparison.OrdinalIgnoreCase))];
+
+            if (activeFilters.Count == 0)
+            {
+                return "All Locations";
+            }
+
+            if (activeFilters.Count == 1)
+            {
+                return UIHelpers.TruncateTextForDisplay(activeFilters[0], font, maxWidth);
+            }
+
+            string joined = string.Join(", ", activeFilters);
+            if (TextRenderer.MeasureText(joined, font).Width <= maxWidth)
+            {
+                return joined;
+            }
+
+            string suffix = $" (+{activeFilters.Count - 1})";
+            int suffixWidth = TextRenderer.MeasureText(suffix, font).Width;
+            int remainingWidth = Math.Max(0, maxWidth - suffixWidth);
+            string firstPart = UIHelpers.TruncateTextForDisplay(activeFilters[0], font, remainingWidth);
+            return firstPart + suffix;
         }
 
         /// <summary>

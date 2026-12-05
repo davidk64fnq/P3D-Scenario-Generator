@@ -285,7 +285,7 @@ namespace P3D_Scenario_Generator
             if (favouritesLoaded)
             {
                 _runwayManager.UiManager.CurrentLocationFavouriteIndex = 0;
-                TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+                UpdateLocationFiltersTextBox();
                 ComboBoxGeneralLocationFavourites.DataSource = _runwayManager.UiManager.GetLocationFavouriteNames();
             }
             PopulateComboBoxWithEnum<ScenarioTypes>(ComboBoxGeneralScenarioType);
@@ -598,6 +598,13 @@ namespace P3D_Scenario_Generator
             if (aircraft != null)
             {
                 await CheckSelectedRunwayCompatibilityAsync(aircraft);
+                return;
+            }
+
+            RunwayParams? selectedRunway = GetSelectedRunway(selectedIcaoAndId);
+            if (selectedRunway is not null)
+            {
+                _progressReporter?.Report($"INFO: {selectedIcaoAndId} — {FormatRunwayLocation(selectedRunway)}");
             }
         }
 
@@ -723,8 +730,60 @@ namespace P3D_Scenario_Generator
         private void DisplayFinishMessage()
         {
             Cursor.Current = Cursors.Default;
-            string message = $"Scenario files created in \"{_formData.ScenarioFolderBase}\" - enjoy your flight!";
+            string locationSummary = FormatScenarioLocationSummary(_formData.StartRunway, _formData.DestinationRunway);
+            string folderName = Path.GetFileName(_formData.ScenarioFolderBase.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            if (string.IsNullOrEmpty(folderName))
+            {
+                folderName = _formData.ScenarioFolderBase;
+            }
+
+            string message = string.IsNullOrEmpty(locationSummary)
+                ? $"Scenario created in \"{folderName}\" - enjoy your flight!"
+                : $"Scenario created — {locationSummary} (saved in \"{folderName}\")";
             _progressReporter?.Report(message);
+        }
+
+        private static string FormatRunwayLocation(RunwayParams runway)
+        {
+            string[] parts = [runway.City, runway.State, runway.Country];
+            string location = string.Join(", ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+            return string.IsNullOrEmpty(location) ? "Unknown location" : location;
+        }
+
+        private static string FormatScenarioLocationSummary(RunwayParams? startRunway, RunwayParams? destinationRunway)
+        {
+            if (startRunway is not null && destinationRunway is not null)
+            {
+                if (string.Equals(startRunway.IcaoId, destinationRunway.IcaoId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return $"{startRunway.IcaoId} — {FormatRunwayLocation(startRunway)}";
+                }
+
+                return $"Start: {startRunway.IcaoId} ({FormatRunwayLocation(startRunway)}) → Dest: {destinationRunway.IcaoId} ({FormatRunwayLocation(destinationRunway)})";
+            }
+
+            if (startRunway is not null)
+            {
+                return $"{startRunway.IcaoId} — {FormatRunwayLocation(startRunway)}";
+            }
+
+            if (destinationRunway is not null)
+            {
+                return $"{destinationRunway.IcaoId} — {FormatRunwayLocation(destinationRunway)}";
+            }
+
+            return string.Empty;
+        }
+
+        private RunwayParams? GetSelectedRunway(string? selectedIcaoAndId)
+        {
+            if (string.IsNullOrWhiteSpace(selectedIcaoAndId) || selectedIcaoAndId.StartsWith("No runway found"))
+            {
+                return null;
+            }
+
+            RunwayUtils.ParseIcaoRunwayString(selectedIcaoAndId, out string icaoId, out string runwayId, out string runwayDesignator);
+            return _runwayManager.Searcher.GetRunwayByIcaoIdDesignator(icaoId, runwayId, runwayDesignator);
         }
 
         /// <summary>
@@ -880,9 +939,8 @@ namespace P3D_Scenario_Generator
                 // Set selected index for ComboBoxGeneralAircraftSelection 
                 ComboBoxGeneralAircraftSelection.SelectedIndex = _aircraft.CurrentAircraftVariantIndex;
 
-                // Refresh TextBoxGeneralLocationFilters field on form
-                // The call is now on the instance variable `_aircraft`
-                TextBoxGeneralAircraftValues.Text = _aircraft.SetTextBoxGeneralAircraftValues();
+                // Refresh aircraft summary display and tooltip
+                UpdateAircraftSummaryTextBox();
             }
             else if (e.KeyCode == Keys.Delete)
             {
@@ -928,7 +986,7 @@ namespace P3D_Scenario_Generator
                 }
 
                 // Refresh summary display values
-                TextBoxGeneralAircraftValues.Text = _aircraft.SetTextBoxGeneralAircraftValues();
+                UpdateAircraftSummaryTextBox();
             }
         }
 
@@ -945,7 +1003,7 @@ namespace P3D_Scenario_Generator
             if (aircraftVariant is not null && ValidateAndPopulateAircraftDetails(aircraftVariant))
             {
                 _aircraft.ChangeCurrentAircraftVariantIndex(aircraftVariant.DisplayName);
-                TextBoxGeneralAircraftValues.Text = _aircraft.SetTextBoxGeneralAircraftValues();
+                UpdateAircraftSummaryTextBox();
 
                 // 1. Circuit settings
                 bool restoredSavedCircuit = _settingsManager.RestoreCircuitSettings(TabPageCircuit.Controls, aircraftVariant.Title);
@@ -986,34 +1044,30 @@ namespace P3D_Scenario_Generator
         private async Task CheckSelectedRunwayCompatibilityAsync(AircraftVariant aircraftVariant)
         {
             string? selectedICAOandId = ComboBoxGeneralRunwayResults.SelectedItem?.ToString();
-            if (string.IsNullOrWhiteSpace(selectedICAOandId))
+            RunwayParams? selectedRunway = GetSelectedRunway(selectedICAOandId);
+
+            if (selectedRunway is null || string.IsNullOrWhiteSpace(selectedICAOandId))
             {
                 return;
             }
 
-            RunwayUtils.ParseIcaoRunwayString(selectedICAOandId, out string icaoId, out string runwayId, out string runwayDesignator);
-            RunwayParams? selectedRunway = _runwayManager.Searcher.GetRunwayByIcaoIdDesignator(icaoId, runwayId, runwayDesignator);
-
-            if (selectedRunway is null)
-            {
-                return;
-            }
+            string location = FormatRunwayLocation(selectedRunway);
 
             if (selectedRunway.IsWaterRunway && !aircraftVariant.HasFloats)
             {
-                string message = $"Selected aircraft '{aircraftVariant.DisplayName}' does not have floats for water runway '{selectedICAOandId}'.";
+                string message = $"Selected aircraft '{aircraftVariant.DisplayName}' does not have floats for water runway '{selectedICAOandId}' ({location}).";
                 await _logger.WarningAsync(message);
                 _progressReporter?.Report($"WARNING: {message}");
             }
             else if (!selectedRunway.IsWaterRunway && !aircraftVariant.HasWheelsOrEquiv)
             {
-                string message = $"Selected aircraft '{aircraftVariant.DisplayName}' is float-only and cannot use land runway '{selectedICAOandId}'.";
+                string message = $"Selected aircraft '{aircraftVariant.DisplayName}' is float-only and cannot use land runway '{selectedICAOandId}' ({location}).";
                 await _logger.WarningAsync(message);
                 _progressReporter?.Report($"WARNING: {message}");
             }
             else
             {
-                _progressReporter?.Report($"INFO: Selected aircraft '{aircraftVariant.DisplayName}' is compatible with runway '{selectedICAOandId}'.");
+                _progressReporter?.Report($"INFO: {selectedICAOandId} — {location} | Compatible with '{aircraftVariant.DisplayName}'.");
             }
         }
 
@@ -1070,7 +1124,7 @@ namespace P3D_Scenario_Generator
                 ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
 
                 // 5. Refresh TextBoxGeneralLocationFilters field on form
-                TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+                UpdateLocationFiltersTextBox();
 
                 // 6. Save changes
                 await _runwayManager.UiManager.SaveLocationFavouritesAsync();
@@ -1113,7 +1167,7 @@ namespace P3D_Scenario_Generator
                 ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
 
                 // Refresh TextBoxGeneralLocationFilters field on form
-                TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+                UpdateLocationFiltersTextBox();
 
                 // Persist changes to file
                 await _runwayManager.UiManager.SaveLocationFavouritesAsync();
@@ -1123,6 +1177,20 @@ namespace P3D_Scenario_Generator
         private void TextBoxGeneralLocationFilters_MouseEnter(object sender, EventArgs e)
         {
             TextBoxMouseEnterExpandTooltip(sender, e);
+        }
+
+        private void UpdateAircraftSummaryTextBox()
+        {
+            TextBoxGeneralAircraftValues.Text = _aircraft.GetAircraftSummaryDisplay();
+            TextBoxGeneralAircraftValues.Tag = _aircraft.SetTextBoxGeneralAircraftValues();
+        }
+
+        private void UpdateLocationFiltersTextBox()
+        {
+            TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.GetLocationFavouriteSummaryDisplay(
+                TextBoxGeneralLocationFilters.Font,
+                TextBoxGeneralLocationFilters.ClientSize.Width);
+            TextBoxGeneralLocationFilters.Tag = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
         }
 
         /// <summary>
@@ -1144,7 +1212,7 @@ namespace P3D_Scenario_Generator
             ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
 
             // Refresh TextBoxGeneralLocationFilters field on form
-            TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+            UpdateLocationFiltersTextBox();
         }
 
         /// <summary>
@@ -1169,7 +1237,7 @@ namespace P3D_Scenario_Generator
             if (e.KeyCode == Keys.Enter)
             {
                 _runwayManager.UiManager.AddFilterValueToLocationFavourite(locationType, selectedItem);
-                TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+                UpdateLocationFiltersTextBox();
                 comboBox.Text = _runwayManager.UiManager.GetLocationFavouriteDisplayFilterValue(locationType);
 
                 await _runwayManager.UiManager.SaveLocationFavouritesAsync();
@@ -1177,7 +1245,7 @@ namespace P3D_Scenario_Generator
             else if (e.KeyCode == Keys.Delete)
             {
                 _runwayManager.UiManager.DeleteFilterValueFromLocationFavourite(locationType, selectedItem);
-                TextBoxGeneralLocationFilters.Text = _runwayManager.UiManager.SetTextBoxGeneralLocationFilters();
+                UpdateLocationFiltersTextBox();
                 comboBox.Text = _runwayManager.UiManager.GetLocationFavouriteDisplayFilterValue(locationType);
 
                 await _runwayManager.UiManager.SaveLocationFavouritesAsync();
@@ -2633,6 +2701,12 @@ namespace P3D_Scenario_Generator
         private void TextBoxMouseEnterExpandTooltip(object sender, EventArgs e)
         {
             TextBox tb = (TextBox)sender;
+
+            if (tb.Tag is string tagTooltip && !string.IsNullOrEmpty(tagTooltip))
+            {
+                toolTip1.SetToolTip(tb, tagTooltip);
+                return;
+            }
 
             // Get the size of the text when rendered with the TextBox's font.
             // Use TextFormatFlags.WordBreak to accurately measure multiline text if AcceptsReturn is true.
