@@ -21,18 +21,18 @@
 			<strong>Important:</strong> The active location favourite acts as a global constraint across the entire application. Whenever a scenario is generated (including Circuits and Photo Tours) or a random runway is picked, the generator will strictly restrict its search to airports and runways matching your active location filters.
 		</p>
 		<p>
-			When editing filter values, first select an item from the <strong>Favourites</strong> combobox, then make changes to country, state, and city using the relevant dropdowns.
+			When editing filter values, first select an item from the <strong>Favourites</strong> combobox, then make changes to country, state, city, and polygon region using the relevant dropdowns.
 		</p>
 
 		<h4>Favourites combobox</h4>
 		<p>
-			The application includes a default global profile named <strong>[All Locations]</strong>. Selecting this profile ensures no geographical restrictions are applied, searching all available scenery across the entire airport database.
+			The application includes a default global profile named <strong>[All Locations]</strong>. Selecting this profile ensures no geographical restrictions are applied, searching all available scenery across the entire airport database. Starter favourites are also provided for popular regional add-ons (such as Orbx Pacific Northwest, Pacific Fjords, Southern Alaska, TrueEarth California, and Just Flight VFR UK volumes).
 		</p>
 		<p>
 			Click the dropdown arrow next to <strong>Favourites</strong> and select an existing favourite from the list.
 		</p>
 		<p>
-			To <strong>create (copy)</strong> a new favourite: select an existing favourite (or <strong>[All Locations]</strong>), type the new name into the <strong>Favourites</strong> field, and press <kbd>Enter</kbd>. The new favourite will be created with its country, state, and city filters initialised to the values of the previously selected item.
+			To <strong>create (copy)</strong> a new favourite: select an existing favourite (or <strong>[All Locations]</strong>), type the new name into the <strong>Favourites</strong> field, and press <kbd>Enter</kbd>. The new favourite will be created with its country, state, city, and region filters initialised to the values of the previously selected item.
 		</p>
 		<p>
 			To <strong>rename</strong> a favourite: select an existing favourite, type the new name and press <kbd>Enter</kbd>, then select the old name from the list and press <kbd>Delete</kbd>.
@@ -44,25 +44,44 @@
 			<strong>Note:</strong> The default <strong>[All Locations]</strong> profile is protected and cannot be deleted or renamed.
 		</p>
 
-		<h4>Country, State, and City comboboxes</h4>
+		<h4>Country, State, City, and Region comboboxes</h4>
 		<p>
-			<em>Note: The following help is written in terms of Country, but applies equally to State and City.</em>
+			<em>Note: The following help is written in terms of Country, but applies equally to State, City, and Region.</em>
 		</p>
 		<p>
-			<strong>Understanding "None" in filters:</strong> Selecting <strong>"None"</strong> for Country, State, or City means <em>no restriction is applied</em> for that specific field. For example, if State is set to "Queensland" and Country is set to "None", the generator will match every airport in Queensland regardless of how its country metadata is tagged.
+			<strong>Understanding "None" in filters:</strong> Selecting <strong>"None"</strong> for Country, State, City, or Region means <em>no restriction is applied</em> for that specific field. For example, if State is set to "Queensland" and Country is set to "None", the generator will match every airport in Queensland regardless of how its country metadata is tagged.
 		</p>
 		<p>
-			To <strong>add a country</strong> to the currently selected favourite: click the <strong>Country</strong> dropdown arrow, select the desired country, and press <kbd>Enter</kbd>. Alternatively, typing a letter will jump to the first country in the list beginning with that letter.
+			<strong>Using Polygon Regions:</strong> Unlike Country, State, or City metadata, the <strong>Region</strong> dropdown matches airport coordinates directly against geographic boundary polygons stored in <code>%APPDATA%\P3D Scenario Generator\LocationRegionsJSON.txt</code>. This lets you target scenery products that cross state or provincial borders (such as <em>Orbx Pacific Fjords</em> or <em>Southern Alaska</em>) either individually or collectively by adding multiple regions to a single favourite.
 		</p>
 		<p>
-			To <strong>delete a country</strong> from the currently selected favourite: click the <strong>Country</strong> dropdown arrow, select the country you wish to remove, and press <kbd>Delete</kbd>.
+			To <strong>add a country</strong> (or state, city, or region) to the currently selected favourite: click the dropdown arrow, select the desired entry, and press <kbd>Enter</kbd>. Alternatively, typing a letter will jump to the first entry in the list beginning with that letter.
 		</p>
 		<p>
-			To <strong>clear ALL countries</strong> from the currently selected favourite: click the <strong>Country</strong> dropdown arrow, select the <strong>"None"</strong> entry (the first item in the list), and press <kbd>Enter</kbd>.
+			To <strong>delete a country</strong> (or state, city, or region) from the currently selected favourite: click the dropdown arrow, select the entry you wish to remove, and press <kbd>Delete</kbd>.
+		</p>
+		<p>
+			To <strong>clear ALL countries</strong> (or states, cities, or regions) from the currently selected favourite: click the dropdown arrow, select the <strong>"None"</strong> entry (the first item in the list), and press <kbd>Enter</kbd>.
 		</p>
 		<p>
 			<strong>Note:</strong> Filter changes are only saved once the <kbd>Enter</kbd> or <kbd>Delete</kbd> key is pressed. Simply selecting an item in the list without pressing <kbd>Enter</kbd> or <kbd>Delete</kbd> will have no effect.
 		</p>
+
+		<h4>Adding Custom Regions with an AI Assistant</h4>
+		<p>
+			You can define your own geographic regions in <code>%APPDATA%\P3D Scenario Generator\LocationRegionsJSON.txt</code>. After saving the file, click <kbd class="winforms-btn">Reload Profile</kbd> (or restart the application) to refresh the <strong>Region</strong> dropdown. To ask an AI assistant to generate a new region entry for you, use a prompt like this:
+		</p>
+		<pre><code>Generate a JSON object to add to LocationRegionsJSON.txt defining an approximate geographic boundary polygon (8-16 vertices, ordered around the perimeter without crossing edges) for [INSERT SCENERY OR REGION NAME, e.g. Orbx NA Northern Rockies].
+
+Use decimal degrees (Lat positive North, Lon negative West) matching this exact schema:
+{
+  "Name": "Region Name",
+  "Vertices": [
+    { "Lat": 0.0, "Lon": 0.0 }
+  ]
+}
+
+Output only the valid JSON object so I can append it to the array.</code></pre>
 
 		<h4>Random Favourite button</h4>
 		<p>

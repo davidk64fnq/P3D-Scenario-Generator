@@ -280,8 +280,9 @@ namespace P3D_Scenario_Generator.Runways
             bool hasCountryFilter = scenarioFormData?.LocationCountries?.Count > 0 && !scenarioFormData.LocationCountries.Contains("None");
             bool hasStateFilter = scenarioFormData?.LocationStates?.Count > 0 && !scenarioFormData.LocationStates.Contains("None");
             bool hasCityFilter = scenarioFormData?.LocationCities?.Count > 0 && !scenarioFormData.LocationCities.Contains("None");
+            bool hasRegionFilter = scenarioFormData?.LocationRegions?.Count > 0;
 
-            if (!hasCountryFilter && !hasStateFilter && !hasCityFilter)
+            if (!hasCountryFilter && !hasStateFilter && !hasCityFilter && !hasRegionFilter)
             {
                 return true;
             }
@@ -289,8 +290,9 @@ namespace P3D_Scenario_Generator.Runways
             bool countryMatches = hasCountryFilter && scenarioFormData!.LocationCountries.Contains(runway.Country);
             bool stateMatches = hasStateFilter && scenarioFormData!.LocationStates.Contains(runway.State);
             bool cityMatches = hasCityFilter && scenarioFormData!.LocationCities.Contains(runway.City);
+            bool regionMatches = hasRegionFilter && scenarioFormData!.LocationRegions.Any(region => region.Contains(runway.AirportLat, runway.AirportLon));
 
-            return countryMatches || stateMatches || cityMatches;
+            return countryMatches || stateMatches || cityMatches || regionMatches;
         }
 
         private static void FindNearestRecursive(KDNode? node, double lat, double lon, Func<RunwayParams, bool> filter, int depth, ref RunwayParams? best, ref double bestDistSq)

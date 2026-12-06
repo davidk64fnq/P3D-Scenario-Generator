@@ -3,7 +3,7 @@
 namespace P3D_Scenario_Generator.Runways
 {
     /// <summary>
-    /// Stores Country, State, and City filter criteria for a saved location favourite.
+    /// Stores Country, State, City, and Region filter criteria for a saved location favourite.
     /// </summary>
     internal class LocationFavourite()
     {
@@ -19,6 +19,9 @@ namespace P3D_Scenario_Generator.Runways
         [JsonInclude]
         public List<string> Cities { get; set; } = ["None"];
 
+        [JsonInclude]
+        public List<string> Regions { get; set; } = ["None"];
+
         internal LocationFavourite(LocationFavourite original) : this()
         {
             ArgumentNullException.ThrowIfNull(original);
@@ -27,6 +30,7 @@ namespace P3D_Scenario_Generator.Runways
             Countries = original.Countries?.ToList() ?? ["None"];
             States = original.States?.ToList() ?? ["None"];
             Cities = original.Cities?.ToList() ?? ["None"];
+            Regions = original.Regions?.ToList() ?? ["None"];
         }
     }
 }

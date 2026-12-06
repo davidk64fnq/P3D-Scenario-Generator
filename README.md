@@ -65,7 +65,7 @@ To verify your installation and make sure everything is working properly, we rec
 
 ## 🔄 Upgrading from an Earlier Beta
 
-Your saved aircraft profiles, location favourites, and RapidAPI keys are stored safely in your Windows user profile (`%APPDATA%\P3D Scenario Generator\`) and will carry over automatically.
+Your saved aircraft profiles, location favourites, custom polygon regions (`LocationRegionsJSON.txt`), and RapidAPI keys are stored safely in your Windows user profile (`%APPDATA%\P3D Scenario Generator\`) and will carry over automatically. On first launch with polygon region support, starter region definitions and favourites (for Orbx PNW/PFJ/SAK, TrueEarth California, and Just Flight VFR UK) are added automatically without overwriting your existing favourites.
 
 1. Ensure Prepar3D and **P3D Scenario Generator** are both closed.
 2. Delete or archive your previous application folder.

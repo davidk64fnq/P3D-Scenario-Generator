@@ -28,12 +28,29 @@ namespace P3D_Scenario_Generator.Runways
             "LocationFavouritesJSON.txt"
         );
 
+        // Path where user polygon regions will be stored.
+        private readonly string _regionsFilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            AppDomain.CurrentDomain.FriendlyName,
+            "LocationRegionsJSON.txt"
+        );
+
         internal const string DefaultFavouriteName = "[All Locations]";
 
         /// <summary>
-        /// User created location favourites built from combinations of Country/State/City strings in "runways.xml" file
+        /// User created location favourites built from combinations of Country/State/City/Region filters.
         /// </summary>
         internal List<LocationFavourite> LocationFavourites { get; private set; } = [];
+
+        /// <summary>
+        /// Polygon-based geographic regions loaded from LocationRegionsJSON.txt.
+        /// </summary>
+        internal List<LocationRegion> LocationRegions { get; private set; } = [];
+
+        /// <summary>
+        /// Indicates whether LocationRegionsJSON.txt was seeded to AppData for the first time during startup.
+        /// </summary>
+        internal bool WasRegionsFileNewlySeeded { get; private set; }
 
         /// <summary>
         /// Currently selected location favourite displayed on form
@@ -41,6 +58,163 @@ namespace P3D_Scenario_Generator.Runways
         internal int CurrentLocationFavouriteIndex { get; set; }
 
         #region Manage Location favourites region
+
+        /// <summary>
+        /// Loads polygon-based geographic region definitions from the AppData LocationRegionsJSON.txt file,
+        /// seeding it from the embedded resource on first run if absent.
+        /// </summary>
+        /// <param name="progressReporter">Optional progress reporter for status messages.</param>
+        /// <returns><see langword="true"/> if regions were loaded cleanly; otherwise, <see langword="false"/>.</returns>
+        internal async Task<bool> LoadLocationRegionsAsync(IProgress<string>? progressReporter = null)
+        {
+            LocationRegions = [];
+            WasRegionsFileNewlySeeded = false;
+
+            bool localFileExists = FileOps.FileExists(_regionsFilePath);
+            if (localFileExists)
+            {
+                var (success, data) = await _cacheManager.TryDeserializeFromFileAsync<List<LocationRegion>>(_regionsFilePath);
+                if (success && data is not null)
+                {
+                    LocationRegions = [.. data.Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Name) && r.Vertices?.Count >= 3)];
+                    foreach (LocationRegion region in LocationRegions)
+                    {
+                        region.EnsureBoundsComputed();
+                    }
+
+                    await _logger.InfoAsync($"Loaded {LocationRegions.Count} location region(s) from '{_regionsFilePath}'.");
+                    return true;
+                }
+
+                await _logger.WarningAsync($"Local regions file at '{_regionsFilePath}' was invalid. Falling back to embedded resource.");
+            }
+
+            var (resSuccess, resData) = await _fileOps.TryDeserializeJsonFromResourceAsync<List<LocationRegion>>("Text.LocationRegionsJSON.txt", null, progressReporter);
+            if (resSuccess && resData is not null)
+            {
+                LocationRegions = [.. resData.Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Name) && r.Vertices?.Count >= 3)];
+                foreach (LocationRegion region in LocationRegions)
+                {
+                    region.EnsureBoundsComputed();
+                }
+
+                if (!localFileExists)
+                {
+                    await _cacheManager.TrySerializeToFileAsync(LocationRegions, _regionsFilePath);
+                    WasRegionsFileNewlySeeded = true;
+                }
+
+                await _logger.InfoAsync($"Loaded {LocationRegions.Count} location region(s) from embedded resource.");
+                return true;
+            }
+
+            await _logger.WarningAsync("Failed to load location regions from both local file and embedded resource.");
+            return false;
+        }
+
+        /// <summary>
+        /// Adds starter region-based favourites when LocationRegionsJSON.txt is seeded for the first time,
+        /// skipping any names that already exist in the user's favourites list.
+        /// </summary>
+        /// <param name="progressReporter">Optional progress reporter for status updates.</param>
+        /// <returns>A task representing the asynchronous seeding operation.</returns>
+        internal async Task SeedStarterRegionFavouritesAsync(IProgress<string>? progressReporter = null)
+        {
+            if (!WasRegionsFileNewlySeeded || LocationRegions.Count == 0)
+            {
+                return;
+            }
+
+            List<LocationFavourite> starterFavourites =
+            [
+                new LocationFavourite { Name = "Orbx - PNW", Regions = ["Orbx - Pacific Northwest"] },
+                new LocationFavourite { Name = "Orbx - PFJ", Regions = ["Orbx - Pacific Fjords"] },
+                new LocationFavourite { Name = "Orbx - SAK", Regions = ["Orbx - Southern Alaska"] },
+                new LocationFavourite
+                {
+                    Name = "Orbx - PNW + PFJ + SAK",
+                    Regions = ["Orbx - Pacific Northwest", "Orbx - Pacific Fjords", "Orbx - Southern Alaska"]
+                },
+                new LocationFavourite { Name = "Orbx - TE NorCal", Regions = ["Orbx - TrueEarth US Northern California"] },
+                new LocationFavourite { Name = "Orbx - TE SoCal", Regions = ["Orbx - TrueEarth US Southern California"] },
+                new LocationFavourite
+                {
+                    Name = "Orbx - TE California (All)",
+                    Regions = ["Orbx - TrueEarth US Northern California", "Orbx - TrueEarth US Southern California"]
+                },
+                new LocationFavourite { Name = "Just Flight - VFR UK Vol 1", Regions = ["Just Flight - VFR UK Vol 1 (Southern England & South Wales)"] },
+                new LocationFavourite { Name = "Just Flight - VFR UK Vol 2", Regions = ["Just Flight - VFR UK Vol 2 (Central England & North Wales)"] },
+                new LocationFavourite { Name = "Just Flight - VFR UK Vol 3", Regions = ["Just Flight - VFR UK Vol 3 (Northern England)"] },
+                new LocationFavourite { Name = "Just Flight - VFR UK Vol 4", Regions = ["Just Flight - VFR UK Vol 4 (Scotland)"] },
+                new LocationFavourite
+                {
+                    Name = "Just Flight - VFR UK (All)",
+                    Regions =
+                    [
+                        "Just Flight - VFR UK Vol 1 (Southern England & South Wales)",
+                        "Just Flight - VFR UK Vol 2 (Central England & North Wales)",
+                        "Just Flight - VFR UK Vol 3 (Northern England)",
+                        "Just Flight - VFR UK Vol 4 (Scotland)"
+                    ]
+                }
+            ];
+
+            bool addedAny = false;
+            foreach (LocationFavourite starter in starterFavourites)
+            {
+                if (!LocationFavourites.Any(f => string.Equals(f.Name, starter.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    LocationFavourites.Add(starter);
+                    addedAny = true;
+                }
+            }
+
+            if (addedAny)
+            {
+                await SaveLocationFavouritesAsync(progressReporter);
+            }
+        }
+
+        /// <summary>
+        /// Gets a sorted list of available region names prefixed with "None".
+        /// </summary>
+        /// <returns>A list of region names for UI dropdown binding.</returns>
+        internal List<string> GetRegionNames()
+        {
+            List<string> names = [.. LocationRegions
+                .Select(r => r.Name)
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order()];
+
+            names.Insert(0, "None");
+            return names;
+        }
+
+        /// <summary>
+        /// Resolves the active favourite's selected region names into loaded <see cref="LocationRegion"/> polygon objects.
+        /// </summary>
+        /// <returns>A list of resolved <see cref="LocationRegion"/> objects.</returns>
+        internal List<LocationRegion> GetSelectedRegions()
+        {
+            LocationFavourite current = GetCurrentLocationFavourite();
+            if (current.Regions is null || current.Regions.Count == 0 || current.Regions.Contains("None"))
+            {
+                return [];
+            }
+
+            List<LocationRegion> resolved = [];
+            foreach (string regionName in current.Regions)
+            {
+                LocationRegion? match = LocationRegions.FirstOrDefault(r => string.Equals(r.Name, regionName, StringComparison.OrdinalIgnoreCase));
+                if (match is not null)
+                {
+                    resolved.Add(match);
+                }
+            }
+
+            return resolved;
+        }
 
         /// <summary>
         /// Loads the list of location favourites from a file stored in JSON format asynchronously.
@@ -97,6 +271,14 @@ namespace P3D_Scenario_Generator.Runways
 
             if (LocationFavourites?.Count > 0)
             {
+                foreach (LocationFavourite fav in LocationFavourites)
+                {
+                    if (fav.Countries is null || fav.Countries.Count == 0) fav.Countries = ["None"];
+                    if (fav.States is null || fav.States.Count == 0) fav.States = ["None"];
+                    if (fav.Cities is null || fav.Cities.Count == 0) fav.Cities = ["None"];
+                    if (fav.Regions is null || fav.Regions.Count == 0) fav.Regions = ["None"];
+                }
+
                 if (!LocationFavourites.Any(f => string.Equals(f?.Name, DefaultFavouriteName, StringComparison.OrdinalIgnoreCase)))
                 {
                     LocationFavourites.Insert(0, new LocationFavourite() { Name = DefaultFavouriteName });
@@ -299,10 +481,10 @@ namespace P3D_Scenario_Generator.Runways
         }
 
         /// <summary>
-        /// Gets a filter string to display in the Country/State/City fields on the General tab of form.
+        /// Gets a filter string to display in the Country/State/City/Region fields on the General tab of form.
         /// </summary>
-        /// <param name="locationType">Which of Country/State/City fields the display filter value is for.</param>
-        /// <returns>The Country/State/City field display filter value.</returns>
+        /// <param name="locationType">Which of Country/State/City/Region fields the display filter value is for.</param>
+        /// <returns>The Country/State/City/Region field display filter value.</returns>
         internal string GetLocationFavouriteDisplayFilterValue(string locationType)
         {
             var current = GetCurrentLocationFavourite();
@@ -310,7 +492,8 @@ namespace P3D_Scenario_Generator.Runways
             {
                 "Country" => current.Countries.FirstOrDefault() ?? "None",
                 "State" => current.States.FirstOrDefault() ?? "None",
-                _ => current.Cities.FirstOrDefault() ?? "None"
+                "City" => current.Cities.FirstOrDefault() ?? "None",
+                _ => current.Regions.FirstOrDefault() ?? "None"
             };
         }
 
@@ -326,6 +509,7 @@ namespace P3D_Scenario_Generator.Runways
             List<string> activeFilters = [.. current.Countries
                 .Concat(current.States)
                 .Concat(current.Cities)
+                .Concat(current.Regions)
                 .Where(v => !string.IsNullOrWhiteSpace(v) && !string.Equals(v, "None", StringComparison.OrdinalIgnoreCase))];
 
             if (activeFilters.Count == 0)
@@ -352,22 +536,23 @@ namespace P3D_Scenario_Generator.Runways
         }
 
         /// <summary>
-        /// Combines the Country/State/City location filters into a single string for display using a tooltip.
+        /// Combines the Country/State/City/Region location filters into a single string for display using a tooltip.
         /// </summary>
-        /// <returns>Country/State/City location filters combined into a single string.</returns>
+        /// <returns>Country/State/City/Region location filters combined into a single string.</returns>
         internal string SetTextBoxGeneralLocationFilters()
         {
             var current = GetCurrentLocationFavourite();
             return $"Countries = \"{SetTextBoxGeneralLocationFilter(current.Countries)}\" \n" +
                    $"States = \"{SetTextBoxGeneralLocationFilter(current.States)}\" \n" +
-                   $"Cities = \"{SetTextBoxGeneralLocationFilter(current.Cities)}\"";
+                   $"Cities = \"{SetTextBoxGeneralLocationFilter(current.Cities)}\" \n" +
+                   $"Regions = \"{SetTextBoxGeneralLocationFilter(current.Regions)}\"";
         }
 
         /// <summary>
-        /// Adds a filter string to one of Country/State/City for <see cref="CurrentLocationFavouriteIndex"/> in
+        /// Adds a filter string to one of Country/State/City/Region for <see cref="CurrentLocationFavouriteIndex"/> in
         /// <see cref="LocationFavourites"/>.
         /// </summary>
-        /// <param name="locationType">Which of Country/State/City to add to.</param>
+        /// <param name="locationType">Which of Country/State/City/Region to add to.</param>
         /// <param name="locationValue">The filter string to be added.</param>
         private void AddToLocationFavouriteList(string locationType, string locationValue)
         {
@@ -381,18 +566,22 @@ namespace P3D_Scenario_Generator.Runways
                     LocationFavourites[CurrentLocationFavouriteIndex].States.Add(locationValue);
                     LocationFavourites[CurrentLocationFavouriteIndex].States = [.. LocationFavourites[CurrentLocationFavouriteIndex].States.Distinct().Order()];
                     break;
-                default:
+                case "City":
                     LocationFavourites[CurrentLocationFavouriteIndex].Cities.Add(locationValue);
                     LocationFavourites[CurrentLocationFavouriteIndex].Cities = [.. LocationFavourites[CurrentLocationFavouriteIndex].Cities.Distinct().Order()];
+                    break;
+                default:
+                    LocationFavourites[CurrentLocationFavouriteIndex].Regions.Add(locationValue);
+                    LocationFavourites[CurrentLocationFavouriteIndex].Regions = [.. LocationFavourites[CurrentLocationFavouriteIndex].Regions.Distinct().Order()];
                     break;
             }
         }
 
         /// <summary>
-        /// Clears a filter string list for one of Country/State/City for <see cref="CurrentLocationFavouriteIndex"/> in
+        /// Clears a filter string list for one of Country/State/City/Region for <see cref="CurrentLocationFavouriteIndex"/> in
         /// <see cref="LocationFavourites"/>.
         /// </summary>
-        /// <param name="locationType">Which Country/State/City filter string list to clear.</param>
+        /// <param name="locationType">Which Country/State/City/Region filter string list to clear.</param>
         private void ClearLocationFavouriteList(string locationType)
         {
             switch (locationType)
@@ -403,17 +592,20 @@ namespace P3D_Scenario_Generator.Runways
                 case "State":
                     LocationFavourites[CurrentLocationFavouriteIndex].States.Clear();
                     break;
-                default:
+                case "City":
                     LocationFavourites[CurrentLocationFavouriteIndex].Cities.Clear();
+                    break;
+                default:
+                    LocationFavourites[CurrentLocationFavouriteIndex].Regions.Clear();
                     break;
             }
         }
 
         /// <summary>
-        /// Deletes filter string from one of Country/State/City for <see cref="CurrentLocationFavouriteIndex"/> in
+        /// Deletes filter string from one of Country/State/City/Region for <see cref="CurrentLocationFavouriteIndex"/> in
         /// <see cref="LocationFavourites"/>.
         /// </summary>
-        /// <param name="locationType">Which of Country/State/City to delete from.</param>
+        /// <param name="locationType">Which of Country/State/City/Region to delete from.</param>
         /// <param name="locationValue">The filter string to be deleted.</param>
         private void DeleteFromLocationFavouriteList(string locationType, string locationValue)
         {
@@ -421,7 +613,8 @@ namespace P3D_Scenario_Generator.Runways
             {
                 "Country" => LocationFavourites[CurrentLocationFavouriteIndex].Countries,
                 "State" => LocationFavourites[CurrentLocationFavouriteIndex].States,
-                _ => LocationFavourites[CurrentLocationFavouriteIndex].Cities,
+                "City" => LocationFavourites[CurrentLocationFavouriteIndex].Cities,
+                _ => LocationFavourites[CurrentLocationFavouriteIndex].Regions,
             };
             filterList.Remove(locationValue);
             if (filterList.Count == 0)

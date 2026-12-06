@@ -327,6 +327,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Text\LocationFavouritesJSON.txt" />
+    <EmbeddedResource Include="Resources\Text\LocationRegionsJSON.txt" />
     <EmbeddedResource Include="Resources\Sounds\ThruHoop.wav" />
     <EmbeddedResource Include="Resources\XML\runways.xml" />
     <EmbeddedResource Include="Resources\XML\source.fxml" />

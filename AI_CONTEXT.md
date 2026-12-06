@@ -57,6 +57,7 @@ The application generates four primary scenario types, configured via UI tabs:
 
 * **`ScenarioFormData`:** The central DTO carrying all user selections from the UI to the scenario generators. Passed to top-level entry points.
 * **`RunwayParams` / `RunwayData`:** Airport runway parameters (ICAO, dimensions, lighting, coordinates, magnetic variation).
+* **`LocationFavourite` / `LocationRegion`:** Regional filter models persisted in `LocationFavouritesJSON.txt` and `LocationRegionsJSON.txt` (`%AppData%/P3D Scenario Generator/`). `LocationRegion` evaluates ray-casting point-in-polygon checks (with precomputed bounding boxes and antimeridian unwrapping) inside `RunwaySearcher.IsRunwayInFilteredLocation`.
 * **`MapData` / `Tile` / `BoundingBox`:** Spatial and tile-index structures used for OSM image montaging, handling meridian and antimeridian wrapping.
 * **`ScenarioXmlModels.cs`:** 
   * Defines the complete P3D Mission XML schema (`SimBase.Document`).
@@ -112,3 +113,20 @@ Legacy stock P3D `APX` files and batch-ported TrueEarth/PNW BGLs can retain long
    * Merges optional user overrides from `%AppData%\<AppName>\airport_status.json` (allowing users to re-include fictional/unregistered US bush strips via `{"activeUsIds": ["BOB1"]}`).
 3. **Startup Filtering (`Runways\RunwayLoader.cs`, `Form1.cs`):**
    * Excludes closed runways (`IsClosed`) and closed/unverified US airports (`AirportStatusService.IsAirportClosed`) during `RunwayLoader.TryGetRunwayXMLDataAsync` before building the KD-tree and saving `runways.cache`.
+
+---
+
+## 8. Polygon Region Filtering
+
+### Purpose
+Allows targeting regional scenery boundaries (e.g., Orbx PNW/PFJ/SAK/TrueEarth California, Just Flight VFR UK) that cut across Country/State/City metadata without relying on scenery BGL folder names (which higher-priority add-on airports override).
+
+### Architecture & Target Files
+1. **Data & Spatial Model (`Runways\LocationRegion.cs`, `Resources\Text\LocationRegionsJSON.txt`):**
+   * Defines `LocationRegion` (`Name` + `Vertices` list of `Lat`/`Lon` decimal degrees) with precomputed bounds, antimeridian longitude unwrapping, and ray-casting `Contains(lat, lon)`.
+   * Seeded to `%APPDATA%\P3D Scenario Generator\LocationRegionsJSON.txt` on first run and reloaded on **Reload Profile**.
+2. **Favourites Integration & Filtering (`Runways\LocationFavourite.cs`, `Runways\RunwayUiManager.cs`, `Runways\RunwaySearcher.cs`, `Models\ScenarioFormData.cs`):**
+   * Adds backward-compatible `Regions` (`["None"]` default) to `LocationFavourite` and resolves them onto `ScenarioFormData.LocationRegions`.
+   * Evaluates `LocationRegions` as an OR branch alongside Country, State, and City inside `RunwaySearcher.IsRunwayInFilteredLocation`, allowing individual or multi-region favourites.
+3. **UI & Help (`Form1.Designer.cs`, `Form1.cs`, `Resources\Help\generalTab.htm`, `Resources\Help\settings.htm`):**
+   * Expands `tableLayoutPanelLocationFilter` to 6 rows (`ComboBoxGeneralLocationRegion`), resizes `tableLayoutPanel2` (`62% / 38%`), and documents custom polygon authoring (including an example LLM prompt) in `generalTab.htm`.

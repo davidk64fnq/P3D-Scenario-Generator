@@ -78,6 +78,11 @@ namespace P3D_Scenario_Generator.Models
         public List<string> LocationCities { get; set; } = [];
 
         /// <summary>
+        /// Gets or sets the user selected list of candidate geographic polygon regions that the scenario is to occur in.
+        /// </summary>
+        public List<LocationRegion> LocationRegions { get; set; } = [];
+
+        /// <summary>
         /// Gets or sets the scenario start runway. This is variously set at the time user clicks "Generate Scenario", or by subsequent
         /// scenario specific code.
         /// </summary>

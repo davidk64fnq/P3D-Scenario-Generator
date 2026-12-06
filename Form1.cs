@@ -281,9 +281,12 @@ namespace P3D_Scenario_Generator
         private async Task SetOtherFormFields()
         {
             // General tab
+            await _runwayManager.UiManager.LoadLocationRegionsAsync(_progressReporter);
+            ComboBoxGeneralLocationRegion.DataSource = _runwayManager.UiManager.GetRegionNames();
             bool favouritesLoaded = await _runwayManager.UiManager.LoadLocationFavouritesAsync(_progressReporter);
             if (favouritesLoaded)
             {
+                await _runwayManager.UiManager.SeedStarterRegionFavouritesAsync(_progressReporter);
                 _runwayManager.UiManager.CurrentLocationFavouriteIndex = 0;
                 UpdateLocationFiltersTextBox();
                 ComboBoxGeneralLocationFavourites.DataSource = _runwayManager.UiManager.GetLocationFavouriteNames();
@@ -534,6 +537,8 @@ namespace P3D_Scenario_Generator
                 ComboBoxGeneralRunwayResults.Items.Clear();
                 return;
             }
+
+            ValidateAndPopulateLocationFilters();
 
             // Delegate filtering and searching to the RunwaySearcher service
             var matchedRunways = _runwayManager.Searcher.SearchRunways(searchText, _formData);
@@ -1117,11 +1122,12 @@ namespace P3D_Scenario_Generator
                     ComboBoxGeneralLocationFavourites.SelectedIndex = newFavouriteIndex;
                 }
 
-                // 4. Refresh Country/State/City fields on form
+                // 4. Refresh Country/State/City/Region fields on form
                 LocationFavourite currentLocationFavourite = _runwayManager.UiManager.GetCurrentLocationFavourite();
                 ComboBoxGeneralLocationCountry.Text = currentLocationFavourite.Countries[0];
                 ComboBoxGeneralLocationState.Text = currentLocationFavourite.States[0];
                 ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
+                ComboBoxGeneralLocationRegion.Text = currentLocationFavourite.Regions[0];
 
                 // 5. Refresh TextBoxGeneralLocationFilters field on form
                 UpdateLocationFiltersTextBox();
@@ -1160,11 +1166,12 @@ namespace P3D_Scenario_Generator
                 int currentFavouriteIndex = ComboBoxGeneralLocationFavourites.Items.IndexOf(currentFavouriteName);
                 ComboBoxGeneralLocationFavourites.SelectedIndex = currentFavouriteIndex;
 
-                // Refresh Country/State/City fields on form
+                // Refresh Country/State/City/Region fields on form
                 LocationFavourite currentLocationFavourite = _runwayManager.UiManager.GetCurrentLocationFavourite();
                 ComboBoxGeneralLocationCountry.Text = currentLocationFavourite.Countries[0];
                 ComboBoxGeneralLocationState.Text = currentLocationFavourite.States[0];
                 ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
+                ComboBoxGeneralLocationRegion.Text = currentLocationFavourite.Regions[0];
 
                 // Refresh TextBoxGeneralLocationFilters field on form
                 UpdateLocationFiltersTextBox();
@@ -1205,19 +1212,20 @@ namespace P3D_Scenario_Generator
             string newFavouriteName = ((ComboBox)sender).Text;
             _runwayManager.UiManager.ChangeCurrentLocationFavouriteIndex(newFavouriteName);
 
-            // Refresh Country/State/City fields on form
+            // Refresh Country/State/City/Region fields on form
             LocationFavourite currentLocationFavourite = _runwayManager.UiManager.GetCurrentLocationFavourite();
             ComboBoxGeneralLocationCountry.Text = currentLocationFavourite.Countries[0];
             ComboBoxGeneralLocationState.Text = currentLocationFavourite.States[0];
             ComboBoxGeneralLocationCity.Text = currentLocationFavourite.Cities[0];
+            ComboBoxGeneralLocationRegion.Text = currentLocationFavourite.Regions[0];
 
             // Refresh TextBoxGeneralLocationFilters field on form
             UpdateLocationFiltersTextBox();
         }
 
         /// <summary>
-        /// The Country/State/City field lists are derived from the values in "runways.xml". When the user
-        /// presses Enter or Delete key with the focus in one of these fields that currently selected filter
+        /// The Country/State/City/Region field lists are derived from "runways.xml" and "LocationRegionsJSON.txt".
+        /// When the user presses Enter or Delete key with the focus in one of these fields that currently selected filter
         /// string is added to or deleted from the currently selected location favourite and the TextBoxGeneralLocationFilters
         /// field is refreshed.
         /// </summary>
@@ -1232,7 +1240,8 @@ namespace P3D_Scenario_Generator
             if (string.IsNullOrEmpty(selectedItem)) return;
 
             string locationType = comboBox.Name.Contains("Country") ? "Country" :
-                                 comboBox.Name.Contains("State") ? "State" : "City";
+                                 comboBox.Name.Contains("State") ? "State" :
+                                 comboBox.Name.Contains("Region") ? "Region" : "City";
 
             if (e.KeyCode == Keys.Enter)
             {
@@ -2527,6 +2536,11 @@ namespace P3D_Scenario_Generator
                     }
                 }
 
+                await _runwayManager.UiManager.LoadLocationRegionsAsync(_progressReporter);
+                ComboBoxGeneralLocationRegion.DataSource = _runwayManager.UiManager.GetRegionNames();
+                ComboBoxGeneralLocationRegion.Text = _runwayManager.UiManager.GetLocationFavouriteDisplayFilterValue("Region");
+                UpdateLocationFiltersTextBox();
+
                 UpdateCelestialButtonLabels();
             }
             finally
@@ -3270,6 +3284,7 @@ namespace P3D_Scenario_Generator
             _formData.LocationCountries = selectedLocationFavourite?.Countries ?? [];
             _formData.LocationStates = selectedLocationFavourite?.States ?? [];
             _formData.LocationCities = selectedLocationFavourite?.Cities ?? [];
+            _formData.LocationRegions = _runwayManager.UiManager.GetSelectedRegions();
         }
 
         /// <summary>

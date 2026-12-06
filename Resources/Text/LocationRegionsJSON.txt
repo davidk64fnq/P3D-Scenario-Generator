@@ -1,0 +1,109 @@
+[
+  {
+    "Name": "Orbx - Pacific Northwest",
+    "Vertices": [
+      { "Lat": 51.1, "Lon": -128.6 },
+      { "Lat": 51.1, "Lon": -121.2 },
+      { "Lat": 49.0, "Lon": -120.2 },
+      { "Lat": 45.6, "Lon": -120.0 },
+      { "Lat": 42.0, "Lon": -120.2 },
+      { "Lat": 42.0, "Lon": -124.7 },
+      { "Lat": 46.2, "Lon": -124.4 },
+      { "Lat": 48.4, "Lon": -125.0 },
+      { "Lat": 49.8, "Lon": -127.6 }
+    ]
+  },
+  {
+    "Name": "Orbx - Pacific Fjords",
+    "Vertices": [
+      { "Lat": 56.6, "Lon": -134.0 },
+      { "Lat": 56.6, "Lon": -128.8 },
+      { "Lat": 54.8, "Lon": -126.0 },
+      { "Lat": 52.5, "Lon": -125.0 },
+      { "Lat": 51.1, "Lon": -124.2 },
+      { "Lat": 51.1, "Lon": -128.6 },
+      { "Lat": 52.5, "Lon": -132.2 },
+      { "Lat": 54.4, "Lon": -133.6 }
+    ]
+  },
+  {
+    "Name": "Orbx - Southern Alaska",
+    "Vertices": [
+      { "Lat": 62.9, "Lon": -153.5 },
+      { "Lat": 62.9, "Lon": -141.0 },
+      { "Lat": 61.5, "Lon": -133.5 },
+      { "Lat": 59.5, "Lon": -132.5 },
+      { "Lat": 56.6, "Lon": -132.5 },
+      { "Lat": 56.6, "Lon": -136.5 },
+      { "Lat": 59.3, "Lon": -141.5 },
+      { "Lat": 59.5, "Lon": -149.5 },
+      { "Lat": 58.6, "Lon": -153.5 }
+    ]
+  },
+  {
+    "Name": "Orbx - TrueEarth US Northern California",
+    "Vertices": [
+      { "Lat": 42.0, "Lon": -124.6 },
+      { "Lat": 42.0, "Lon": -119.8 },
+      { "Lat": 39.2, "Lon": -119.6 },
+      { "Lat": 37.3, "Lon": -118.2 },
+      { "Lat": 36.2, "Lon": -118.5 },
+      { "Lat": 35.8, "Lon": -121.6 },
+      { "Lat": 37.8, "Lon": -123.2 },
+      { "Lat": 40.4, "Lon": -124.6 }
+    ]
+  },
+  {
+    "Name": "Orbx - TrueEarth US Southern California",
+    "Vertices": [
+      { "Lat": 35.8, "Lon": -121.6 },
+      { "Lat": 36.2, "Lon": -118.5 },
+      { "Lat": 37.3, "Lon": -118.2 },
+      { "Lat": 36.6, "Lon": -114.6 },
+      { "Lat": 35.2, "Lon": -113.8 },
+      { "Lat": 32.5, "Lon": -114.6 },
+      { "Lat": 32.4, "Lon": -117.3 },
+      { "Lat": 33.4, "Lon": -119.8 },
+      { "Lat": 34.4, "Lon": -120.8 }
+    ]
+  },
+  {
+    "Name": "Just Flight - VFR UK Vol 1 (Southern England & South Wales)",
+    "Vertices": [
+      { "Lat": 52.15, "Lon": -5.5 },
+      { "Lat": 52.15, "Lon": 1.9 },
+      { "Lat": 51.0, "Lon": 1.6 },
+      { "Lat": 50.0, "Lon": -5.8 },
+      { "Lat": 51.5, "Lon": -5.5 }
+    ]
+  },
+  {
+    "Name": "Just Flight - VFR UK Vol 2 (Central England & North Wales)",
+    "Vertices": [
+      { "Lat": 53.4, "Lon": -5.0 },
+      { "Lat": 53.4, "Lon": 1.9 },
+      { "Lat": 52.15, "Lon": 1.9 },
+      { "Lat": 52.15, "Lon": -5.0 }
+    ]
+  },
+  {
+    "Name": "Just Flight - VFR UK Vol 3 (Northern England)",
+    "Vertices": [
+      { "Lat": 55.8, "Lon": -3.8 },
+      { "Lat": 55.8, "Lon": 0.2 },
+      { "Lat": 53.4, "Lon": 0.2 },
+      { "Lat": 53.4, "Lon": -3.8 }
+    ]
+  },
+  {
+    "Name": "Just Flight - VFR UK Vol 4 (Scotland)",
+    "Vertices": [
+      { "Lat": 61.0, "Lon": -8.8 },
+      { "Lat": 61.0, "Lon": -0.5 },
+      { "Lat": 55.8, "Lon": -1.8 },
+      { "Lat": 54.6, "Lon": -5.2 },
+      { "Lat": 56.0, "Lon": -7.8 }
+    ]
+  }
+]
+

@@ -158,6 +158,8 @@ namespace P3D_Scenario_Generator
             ComboBoxGeneralAircraftSelection = new ComboBox();
             ComboBoxGeneralLocationFavourites = new ComboBox();
             label61 = new Label();
+            ComboBoxGeneralLocationRegion = new ComboBox();
+            labelGeneralLocationRegion = new Label();
             ComboBoxGeneralLocationCity = new ComboBox();
             ComboBoxGeneralLocationState = new ComboBox();
             ComboBoxGeneralLocationCountry = new ComboBox();
@@ -1977,10 +1979,10 @@ namespace P3D_Scenario_Generator
             ComboBoxGeneralLocationFavourites.Anchor = AnchorStyles.None;
             ComboBoxGeneralLocationFavourites.DropDownWidth = 540;
             ComboBoxGeneralLocationFavourites.FormattingEnabled = true;
-            ComboBoxGeneralLocationFavourites.Location = new Point(115, 104);
+            ComboBoxGeneralLocationFavourites.Location = new Point(115, 137);
             ComboBoxGeneralLocationFavourites.Name = "ComboBoxGeneralLocationFavourites";
             ComboBoxGeneralLocationFavourites.Size = new Size(100, 23);
-            ComboBoxGeneralLocationFavourites.TabIndex = 7;
+            ComboBoxGeneralLocationFavourites.TabIndex = 9;
             ComboBoxGeneralLocationFavourites.Tag = "";
             toolTip1.SetToolTip(ComboBoxGeneralLocationFavourites, resources.GetString("ComboBoxGeneralLocationFavourites.ToolTip"));
             ComboBoxGeneralLocationFavourites.SelectedIndexChanged += ComboBoxGeneralLocationFavourites_SelectedIndexChanged;
@@ -1990,12 +1992,39 @@ namespace P3D_Scenario_Generator
             // 
             label61.Anchor = AnchorStyles.None;
             label61.AutoSize = true;
-            label61.Location = new Point(24, 108);
+            label61.Location = new Point(24, 141);
             label61.Name = "label61";
             label61.Size = new Size(61, 15);
-            label61.TabIndex = 6;
+            label61.TabIndex = 8;
             label61.Text = "Favourites";
             toolTip1.SetToolTip(label61, resources.GetString("label61.ToolTip"));
+            // 
+            // ComboBoxGeneralLocationRegion
+            // 
+            ComboBoxGeneralLocationRegion.AccessibleName = "Location Filter: Region";
+            ComboBoxGeneralLocationRegion.Anchor = AnchorStyles.None;
+            ComboBoxGeneralLocationRegion.DropDownStyle = ComboBoxStyle.DropDownList;
+            ComboBoxGeneralLocationRegion.DropDownWidth = 280;
+            ComboBoxGeneralLocationRegion.FormattingEnabled = true;
+            ComboBoxGeneralLocationRegion.Items.AddRange(new object[] { "None" });
+            ComboBoxGeneralLocationRegion.Location = new Point(115, 104);
+            ComboBoxGeneralLocationRegion.Name = "ComboBoxGeneralLocationRegion";
+            ComboBoxGeneralLocationRegion.Size = new Size(100, 23);
+            ComboBoxGeneralLocationRegion.TabIndex = 7;
+            ComboBoxGeneralLocationRegion.Tag = "";
+            toolTip1.SetToolTip(ComboBoxGeneralLocationRegion, "Region:\r\nSelect a polygon scenery region from LocationRegionsJSON.txt.\r\nPress Enter to add to the active favourite (or select None + Enter to clear).\r\nPress Delete to remove a region from the active favourite.");
+            ComboBoxGeneralLocationRegion.KeyDown += ComboBoxGeneralLocation_KeyDown;
+            // 
+            // labelGeneralLocationRegion
+            // 
+            labelGeneralLocationRegion.Anchor = AnchorStyles.None;
+            labelGeneralLocationRegion.AutoSize = true;
+            labelGeneralLocationRegion.Location = new Point(34, 108);
+            labelGeneralLocationRegion.Name = "labelGeneralLocationRegion";
+            labelGeneralLocationRegion.Size = new Size(44, 15);
+            labelGeneralLocationRegion.TabIndex = 6;
+            labelGeneralLocationRegion.Text = "Region";
+            toolTip1.SetToolTip(labelGeneralLocationRegion, "Region:\r\nFilter airports by named geographic polygon boundaries defined in LocationRegionsJSON.txt.");
             // 
             // ComboBoxGeneralLocationCity
             // 
@@ -2762,8 +2791,8 @@ namespace P3D_Scenario_Generator
             tableLayoutPanel2.Margin = new Padding(0);
             tableLayoutPanel2.Name = "tableLayoutPanel2";
             tableLayoutPanel2.RowCount = 2;
-            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 62F));
+            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 38F));
             tableLayoutPanel2.Size = new Size(406, 400);
             tableLayoutPanel2.TabIndex = 0;
             // 
@@ -2776,7 +2805,7 @@ namespace P3D_Scenario_Generator
             groupBox16.Margin = new Padding(0);
             groupBox16.Name = "groupBox16";
             groupBox16.Padding = new Padding(0);
-            groupBox16.Size = new Size(240, 200);
+            groupBox16.Size = new Size(240, 233);
             groupBox16.TabIndex = 0;
             groupBox16.TabStop = false;
             groupBox16.Text = "Location Filter";
@@ -2789,10 +2818,12 @@ namespace P3D_Scenario_Generator
             tableLayoutPanelLocationFilter.ColumnCount = 2;
             tableLayoutPanelLocationFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tableLayoutPanelLocationFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tableLayoutPanelLocationFilter.Controls.Add(ButtonRandomLocation, 0, 4);
-            tableLayoutPanelLocationFilter.Controls.Add(TextBoxGeneralLocationFilters, 1, 4);
-            tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationFavourites, 1, 3);
-            tableLayoutPanelLocationFilter.Controls.Add(label61, 0, 3);
+            tableLayoutPanelLocationFilter.Controls.Add(ButtonRandomLocation, 0, 5);
+            tableLayoutPanelLocationFilter.Controls.Add(TextBoxGeneralLocationFilters, 1, 5);
+            tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationFavourites, 1, 4);
+            tableLayoutPanelLocationFilter.Controls.Add(label61, 0, 4);
+            tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationRegion, 1, 3);
+            tableLayoutPanelLocationFilter.Controls.Add(labelGeneralLocationRegion, 0, 3);
             tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationCity, 1, 2);
             tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationState, 1, 1);
             tableLayoutPanelLocationFilter.Controls.Add(ComboBoxGeneralLocationCountry, 1, 0);
@@ -2803,13 +2834,14 @@ namespace P3D_Scenario_Generator
             tableLayoutPanelLocationFilter.Location = new Point(10, 25);
             tableLayoutPanelLocationFilter.Margin = new Padding(0);
             tableLayoutPanelLocationFilter.Name = "tableLayoutPanelLocationFilter";
-            tableLayoutPanelLocationFilter.RowCount = 5;
-            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanelLocationFilter.Size = new Size(220, 165);
+            tableLayoutPanelLocationFilter.RowCount = 6;
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 16.666666F));
+            tableLayoutPanelLocationFilter.Size = new Size(220, 198);
             tableLayoutPanelLocationFilter.TabIndex = 36;
             // 
             // TextBoxGeneralLocationFilters
@@ -3783,6 +3815,8 @@ namespace P3D_Scenario_Generator
         internal ComboBox ComboBoxGeneralLocationCity;
         internal ComboBox ComboBoxGeneralLocationState;
         private Label label61;
+        private Label labelGeneralLocationRegion;
+        internal ComboBox ComboBoxGeneralLocationRegion;
         internal ComboBox ComboBoxGeneralLocationFavourites;
         internal TextBox TextBoxGeneralLocationFilters;
         private Button ButtonRandomAircraft;
