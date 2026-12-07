@@ -76,77 +76,99 @@ kbd {
     box-shadow: 0 1px 0 rgba(0,0,0,0.2);
 }
 
-    /* Style for a modern Windows Form button replication */
-    kbd.winforms-btn {
-        display: inline-block;
-        width: 120px; /* Matches Constants.SimpleControlWidth */
-        height: 23px; /* Matches Constants.SimpleControlHeight */
-        line-height: 21px; /* Vertically centers the text perfectly */
-        text-align: center;
-        /* Font matching standard WinForms system font */
-        font-family: "Segoe UI", -apple-system, sans-serif;
-        font-size: 12px;
-        font-weight: normal;
-        color: #000000;
-        /* Modern Windows Button Base: Light gray, subtle border, rounded corners */
-        background: #fcfcfc;
-        border: 1px solid #7a7a7a;
-        border-radius: 4px; /* Renders thanks to IE=edge */
-        box-shadow: none;
-        /* Layout and smooth transition for the hover effect */
-        cursor: default;
-        user-select: none;
-        vertical-align: middle;
-        margin: 2px 4px; /* Matches SimpleMarginValueTopBottom */
-        padding: 0;
-        box-sizing: border-box; /* Forces border to stay inside 120x23 bounds */
+/* Style for a modern Windows Form button replication */
+kbd.winforms-btn {
+    display: inline-block;
+    width: 120px; /* Matches Constants.SimpleControlWidth */
+    height: 23px; /* Matches Constants.SimpleControlHeight */
+    line-height: 21px; /* Vertically centers the text perfectly */
+    text-align: center;
+    /* Font matching standard WinForms system font */
+    font-family: "Segoe UI", -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    color: #000000;
+    /* Modern Windows Button Base: Light gray, subtle border, rounded corners */
+    background: #fcfcfc;
+    border: 1px solid #7a7a7a;
+    border-radius: 4px; /* Renders thanks to IE=edge */
+    box-shadow: none;
+    /* Layout and smooth transition for the hover effect */
+    cursor: default;
+    user-select: none;
+    vertical-align: middle;
+    margin: 2px 4px; /* Matches SimpleMarginValueTopBottom */
+    padding: 0;
+    box-sizing: border-box; /* Forces border to stay inside 120x23 bounds */
+}
+
+    /* Modern Windows Hover State: Lightish blue background, darkish blue outline */
+    kbd.winforms-btn:hover {
+        background-color: #e5f1fb; /* Lightish blue fill */
+        border-color: #0078d4; /* Darkish Windows accent blue outline */
     }
 
-        /* Modern Windows Hover State: Lightish blue background, darkish blue outline */
-        kbd.winforms-btn:hover {
-            background-color: #e5f1fb; /* Lightish blue fill */
-            border-color: #0078d4; /* Darkish Windows accent blue outline */
-        }
+/* Base HTML In-Sim Sextant Button Style */
+kbd.html-btn {
+    display: inline-block;
+    padding: 2px 8px;
+    font-family: "Segoe UI", -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    background-color: #ffffff;
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 5px;
+    cursor: default;
+    user-select: none;
+    vertical-align: middle;
+    margin: 1px 2px;
+    box-sizing: border-box;
+    /* Allows dynamic width based on button text content */
+    width: auto;
+}
 
-    /* Base HTML In-Sim Sextant Button Style */
-    kbd.html-btn {
-        display: inline-block;
-        padding: 2px 8px;
-        font-family: "Segoe UI", -apple-system, sans-serif;
-        font-size: 11px;
-        font-weight: 600;
-        line-height: 1.3;
-        text-align: center;
-        background-color: #ffffff;
-        border-width: 2px;
-        border-style: solid;
-        border-radius: 5px;
-        cursor: default;
-        user-select: none;
-        vertical-align: middle;
-        margin: 1px 2px;
-        box-sizing: border-box;
-        /* Allows dynamic width based on button text content */
-        width: auto;
-    }
+/* Specific HTML Sextant Color Variants based on In-Sim UI */
+kbd.html-btn.btn-green {
+    color: #4f7942;
+    border-color: #4f7942;
+}
 
-        /* Specific HTML Sextant Color Variants based on In-Sim UI */
-        kbd.html-btn.btn-green {
-            color: #4f7942;
-            border-color: #4f7942;
-        }
+kbd.html-btn.btn-red {
+    color: #c0392b;
+    border-color: #c0392b;
+}
 
-        kbd.html-btn.btn-red {
-            color: #c0392b;
-            border-color: #c0392b;
-        }
+kbd.html-btn.btn-blue {
+    color: #1f4e78;
+    border-color: #1f4e78;
+}
 
-        kbd.html-btn.btn-blue {
-            color: #1f4e78;
-            border-color: #1f4e78;
-        }
+kbd.html-btn.btn-purple {
+    color: #8e24aa;
+    border-color: #8e24aa;
+}
 
-        kbd.html-btn.btn-purple {
-            color: #8e24aa;
-            border-color: #8e24aa;
-        }
+/* Wrapping code/prompt block for help window width */
+pre.prompt-wrap {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    background-color: #f3f3f3;
+    padding: 8px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 3px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+pre.prompt-wrap code {
+    white-space: inherit;
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+}

@@ -82,6 +82,8 @@ When generating or refactoring code for this repository:
        private readonly Logger _logger = logger ?? throw new ArgumentNullException(nameof(logger));
        private readonly FileOps _fileOps = fileOps ?? throw new ArgumentNullException(nameof(fileOps));
    }
+   ```
+3. **P3D `UIPanelWindow` Extension Invariant:** All in-sim `SimMission.UIPanelWindow` panel files (`MovingMap.html`, `htmlCelestialSextant.html`, `PhotoTour.html`, `htmlSignWriting.html`, `WikipediaItem.html`) **must use the `.html` extension** (both on disk and in `UIPanelFileName`). Prepar3D v5 fails to load `.htm` files into `UIPanelWindow` panels and renders a solid black window. Only scenario briefing pages (`Overview.htm`, `<Title>.htm`) and CHM Help topics use `.htm`.
 
 ---
 

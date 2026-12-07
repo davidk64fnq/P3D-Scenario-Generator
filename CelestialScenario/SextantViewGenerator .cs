@@ -47,8 +47,8 @@ namespace P3D_Scenario_Generator.CelestialScenario
             string ApplyStarOptions(string content) => content.Replace("starOptionsX", starOptions);
 
             return await _assetFileGenerator.WriteAssetFileAsync(
-                resourceName: "HTML.CelestialSextant.htm",
-                fileName: "htmlCelestialSextant.htm",
+                resourceName: "HTML.CelestialSextant.html",
+                fileName: "htmlCelestialSextant.html",
                 saveLocation: formData.ScenarioImageFolder,
                 replacements: [],
                 customLogic: ApplyStarOptions

@@ -248,7 +248,7 @@ namespace P3D_Scenario_Generator.CelestialScenario
             _xml.SetGoal("Goal01", overview.Objective);
             _xml.SetGoalResolutionAction("Goal01");
 
-            _xml.SetUIPanelWindow(1, "CelestialSextant", "False", "True", "images\\htmlCelestialSextant.htm", "False", "True");
+            _xml.SetUIPanelWindow(1, "CelestialSextant", "False", "True", "images\\htmlCelestialSextant.html", "False", "True");
             _xml.SetOpenWindowAction(1, "UIPanelWindow", "CelestialSextant", GetSextantWindowParameters(formData), formData.SextantMonitorNumber.ToString());
             _xml.SetCloseWindowAction(1, "UIPanelWindow", "CelestialSextant");
 

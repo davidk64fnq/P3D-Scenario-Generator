@@ -421,9 +421,9 @@ namespace P3D_Scenario_Generator.SignWritingScenario
                 }
             }
 
-            _xml.SetUIPanelWindow(1, "UIpanelWindow", "False", "True", "images\\htmlSignWriting.htm", "False", "False");
+            _xml.SetUIPanelWindow(1, "UIpanelWindow", "False", "True", "images\\htmlSignWriting.html", "False", "False");
 
-            await _assetFileGenerator.WriteAssetFileAsync("HTML.SignWriting.htm", "htmlSignWriting.htm", formData.ScenarioImageFolder);
+            await _assetFileGenerator.WriteAssetFileAsync("HTML.SignWriting.html", "htmlSignWriting.html", formData.ScenarioImageFolder);
             await SetSignWritingJS(formData);
             await _assetFileGenerator.WriteAssetFileAsync("CSS.styleSignWriting.css", "styleSignWriting.css", formData.ScenarioImageFolder);
 
